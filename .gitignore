@@ -1,0 +1,9 @@
+# Runtime environment. Only the examples are versioned.
+.env
+docker/.env
+
+# Editor and OS noise.
+.DS_Store
+.idea/
+.vscode/
+*.swp

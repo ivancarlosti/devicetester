@@ -1,4 +1,8 @@
+.git
 docs
 plans
-docker
 .github
+.env
+docker/.env
+docker/docker-compose.yml
+docker/docker-compose*.yml

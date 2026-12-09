@@ -1,0 +1,42 @@
+name: devicetester
+
+# Device Tester deployment stack.
+#
+#   cd docker
+#   cp .env.example .env
+#   docker compose up -d
+#
+# The image is built and pushed by this repository's release pipeline to
+# ghcr.io/ivancarlosti/devicetester. There is deliberately no `build:` section:
+# `docker compose up` pulls the published image instead of compiling locally.
+# Pin a release with DEVICETESTER_IMAGE=ghcr.io/ivancarlosti/devicetester:4.7.2
+# instead of using :latest.
+
+services:
+  devicetester:
+    image: ${DEVICETESTER_IMAGE:-ghcr.io/ivancarlosti/devicetester:latest}
+    container_name: ${DEVICETESTER_CONTAINER_NAME:-devicetester}
+    restart: unless-stopped
+
+    # Host port : container port. nginx always listens on 80 in the image.
+    ports:
+      - "${DEVICETESTER_PORT:-3987}:80"
+
+    # TRUSTED_PROXY_HOPS / TRUSTED_PROXIES are rendered into the nginx realip
+    # configuration when the container starts.
+    env_file:
+      - .env
+    environment:
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-0}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+
+    # The container only serves static files: no capability may escalate.
+    security_opt:
+      - no-new-privileges:true
+
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
